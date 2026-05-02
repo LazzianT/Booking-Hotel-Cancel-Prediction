@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-const API_URL = import.meta.env.VITE_API_URL;
 import {
   AnimatePresence,
   animate,
@@ -23,6 +22,10 @@ import type {
   PredictionRequest,
   PredictionResponse,
 } from "../types/prediction";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000"
+).replace(/\/$/, "");
 
 type RiskTone = {
   badge: string;
@@ -456,7 +459,7 @@ export default function Form() {
     setError("");
 
     try {
-      const res = await fetch(`${API_URL}/predict`, {
+      const res = await fetch(`${API_BASE_URL}/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
