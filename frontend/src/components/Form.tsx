@@ -19,7 +19,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { PredictionRequest, PredictionResponse } from "../types/prediction";
+import type {
+  PredictionRequest,
+  PredictionResponse,
+} from "../types/prediction";
 
 type RiskTone = {
   badge: string;
@@ -40,12 +43,43 @@ const inputFields: Array<{
   min?: number;
   step?: number;
 }> = [
-  { name: "lead_time", label: "Jarak pemesanan", helper: "Hari sebelum kedatangan", min: 0 },
-  { name: "adr", label: "Tarif rata-rata harian", helper: "Nilai harga kamar", min: 0, step: 0.01 },
-  { name: "total_guests", label: "Jumlah tamu", helper: "Total tamu menginap", min: 0 },
-  { name: "total_nights", label: "Jumlah malam", helper: "Total durasi menginap", min: 0 },
-  { name: "previous_cancellations", label: "Pembatalan sebelumnya", helper: "Riwayat tamu", min: 0 },
-  { name: "booking_changes", label: "Perubahan pemesanan", helper: "Jumlah perubahan", min: 0 },
+  {
+    name: "lead_time",
+    label: "Jarak pemesanan",
+    helper: "Hari sebelum kedatangan",
+    min: 0,
+  },
+  {
+    name: "adr",
+    label: "Tarif rata-rata harian",
+    helper: "Nilai harga kamar",
+    min: 0,
+    step: 0.01,
+  },
+  {
+    name: "total_guests",
+    label: "Jumlah tamu",
+    helper: "Total tamu menginap",
+    min: 0,
+  },
+  {
+    name: "total_nights",
+    label: "Jumlah malam",
+    helper: "Total durasi menginap",
+    min: 0,
+  },
+  {
+    name: "previous_cancellations",
+    label: "Pembatalan sebelumnya",
+    helper: "Riwayat tamu",
+    min: 0,
+  },
+  {
+    name: "booking_changes",
+    label: "Perubahan pemesanan",
+    helper: "Jumlah perubahan",
+    min: 0,
+  },
   {
     name: "previous_bookings_not_canceled",
     label: "Pemesanan berhasil sebelumnya",
@@ -121,37 +155,43 @@ function getFeatureInfluence(form: FormState) {
 
   return [
     {
-      description: "Semakin jauh jarak pemesanan, semakin besar peluang perubahan rencana.",
+      description:
+        "Semakin jauh jarak pemesanan, semakin besar peluang perubahan rencana.",
       feature: "lead_time",
       label: "Jarak pemesanan",
       value: probabilityValue((leadTime / 180) * 100),
     },
     {
-      description: "Riwayat pembatalan adalah sinyal kuat terhadap pembatalan berikutnya.",
+      description:
+        "Riwayat pembatalan adalah sinyal kuat terhadap pembatalan berikutnya.",
       feature: "previous_cancellations",
       label: "Pembatalan sebelumnya",
       value: probabilityValue(previousCancellations * 34),
     },
     {
-      description: "Perubahan booking dapat menandakan ketidakpastian rencana tamu.",
+      description:
+        "Perubahan booking dapat menandakan ketidakpastian rencana tamu.",
       feature: "booking_changes",
       label: "Perubahan pemesanan",
       value: probabilityValue(bookingChanges * 22),
     },
     {
-      description: "Booking jauh hari memberi kontribusi tambahan pada risiko pembatalan.",
+      description:
+        "Booking jauh hari memberi kontribusi tambahan pada risiko pembatalan.",
       feature: "is_high_lead",
       label: "Booking jauh hari",
       value: derived.is_high_lead === 1 ? 62 : 12,
     },
     {
-      description: "Tamu dengan riwayat menginap sukses cenderung lebih stabil.",
+      description:
+        "Tamu dengan riwayat menginap sukses cenderung lebih stabil.",
       feature: "previous_bookings_not_canceled",
       label: "Riwayat berhasil",
       value: probabilityValue(55 - previousKept * 12),
     },
     {
-      description: "Durasi menginap panjang bisa meningkatkan sensitivitas terhadap perubahan.",
+      description:
+        "Durasi menginap panjang bisa meningkatkan sensitivitas terhadap perubahan.",
       feature: "total_nights",
       label: "Jumlah malam",
       value: probabilityValue(totalNights * 9),
@@ -177,7 +217,10 @@ function formatRupiah(value: number) {
 function toPredictionRequest(form: FormState): PredictionRequest {
   return {
     ...Object.fromEntries(
-      Object.entries(form).map(([key, value]) => [key, value === "" ? 0 : value]),
+      Object.entries(form).map(([key, value]) => [
+        key,
+        value === "" ? 0 : value,
+      ]),
     ),
     ...getDerivedFormValues(form),
   } as PredictionRequest;
@@ -233,7 +276,9 @@ function AnalyticsCharts({
       <div className="grid gap-5 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-2xl border border-[#DCEBFF] bg-[#F7FBFF] p-4">
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold text-[#334E68]">Gauge probabilitas</p>
+            <p className="text-sm font-semibold text-[#334E68]">
+              Gauge probabilitas
+            </p>
             <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#486581] shadow-sm">
               0-100%
             </span>
@@ -255,7 +300,10 @@ function AnalyticsCharts({
                   <Cell fill="#DCEBFF" />
                 </Pie>
                 <Tooltip
-                  formatter={(value, name) => [`${Number(value).toFixed(1)}%`, name]}
+                  formatter={(value, name) => [
+                    `${Number(value).toFixed(1)}%`,
+                    name,
+                  ]}
                   wrapperStyle={{ outline: "none" }}
                 />
               </PieChart>
@@ -273,15 +321,28 @@ function AnalyticsCharts({
 
         <div className="rounded-2xl border border-[#DCEBFF] bg-[#F7FBFF] p-4">
           <div className="mb-3">
-            <p className="text-sm font-semibold text-[#334E68]">Pengaruh fitur</p>
+            <p className="text-sm font-semibold text-[#334E68]">
+              Pengaruh fitur
+            </p>
             <p className="mt-1 text-xs leading-5 text-[#627D98]">
-              Skor estimasi berdasarkan input yang paling berkontribusi pada hasil.
+              Skor estimasi berdasarkan input yang paling berkontribusi pada
+              hasil.
             </p>
           </div>
           <div className="h-64">
             <ResponsiveContainer height="100%" width="100%">
-              <BarChart data={features} layout="vertical" margin={{ bottom: 8, left: 8, right: 34, top: 4 }}>
-                <XAxis axisLine={false} domain={[0, 100]} tick={{ fill: "#7B93AB", fontSize: 12 }} tickLine={false} type="number" />
+              <BarChart
+                data={features}
+                layout="vertical"
+                margin={{ bottom: 8, left: 8, right: 34, top: 4 }}
+              >
+                <XAxis
+                  axisLine={false}
+                  domain={[0, 100]}
+                  tick={{ fill: "#7B93AB", fontSize: 12 }}
+                  tickLine={false}
+                  type="number"
+                />
                 <YAxis
                   axisLine={false}
                   dataKey="label"
@@ -299,7 +360,11 @@ function AnalyticsCharts({
                   labelFormatter={(label) => `Fitur: ${label}`}
                   wrapperStyle={{ outline: "none" }}
                 />
-                <Bar animationDuration={750} dataKey="value" radius={[0, 10, 10, 0]}>
+                <Bar
+                  animationDuration={750}
+                  dataKey="value"
+                  radius={[0, 10, 10, 0]}
+                >
                   {features.map((entry) => (
                     <Cell fill={entry.fill} key={entry.feature} />
                   ))}
@@ -317,7 +382,9 @@ function AnalyticsCharts({
       </div>
 
       <div className="mt-5 rounded-2xl border border-[#DCEBFF] bg-white/80 p-4">
-        <p className="text-sm font-semibold text-[#334E68]">Fitur paling berdampak</p>
+        <p className="text-sm font-semibold text-[#334E68]">
+          Fitur paling berdampak
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {topFeatures.map((feature) => (
             <span
@@ -389,7 +456,7 @@ export default function Form() {
     setError("");
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/predict", {
+      const res = await fetch(`${API_URL}/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -429,7 +496,8 @@ export default function Form() {
             Prediksi risiko pembatalan booking dengan lebih percaya diri.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-[#486581] sm:text-lg">
-            Analisis data reservasi, lihat probabilitas pembatalan, dan klasifikasikan risiko sebelum berdampak pada perencanaan okupansi.
+            Analisis data reservasi, lihat probabilitas pembatalan, dan
+            klasifikasikan risiko sebelum berdampak pada perencanaan okupansi.
           </p>
         </header>
 
@@ -451,7 +519,8 @@ export default function Form() {
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-6 text-[#627D98]">
-                Masukkan detail pemesanan, lalu sistem akan menghitung estimasi risiko pembatalan.
+                Masukkan detail pemesanan, lalu sistem akan menghitung estimasi
+                risiko pembatalan.
               </p>
             </div>
 
@@ -482,13 +551,17 @@ export default function Form() {
                       value={form[field.name]}
                     />
                   )}
-                  <span className="mt-1.5 block text-xs text-[#7B93AB]">{field.helper}</span>
+                  <span className="mt-1.5 block text-xs text-[#7B93AB]">
+                    {field.helper}
+                  </span>
                 </label>
               ))}
             </div>
 
             <label className="mt-5 block">
-              <span className="mb-2 block text-sm font-medium text-[#334E68]">Jenis deposit</span>
+              <span className="mb-2 block text-sm font-medium text-[#334E68]">
+                Jenis deposit
+              </span>
               <select
                 className={inputClass}
                 name="deposit_type_No Deposit"
@@ -541,7 +614,8 @@ export default function Form() {
                 Prediksi pembatalan
               </h2>
               <p className="mt-3 text-sm leading-6 text-[#627D98]">
-                Hasil prediksi akan muncul di sini bersama probabilitas dan tingkat risikonya.
+                Hasil prediksi akan muncul di sini bersama probabilitas dan
+                tingkat risikonya.
               </p>
             </motion.div>
 
@@ -555,22 +629,31 @@ export default function Form() {
                   key={`${result.prediction}-${result.probability}-${result.risk_level}`}
                   transition={{ duration: 0.35, ease: "easeOut" }}
                 >
-                  <div className={`rounded-2xl border border-white/85 bg-white p-6 shadow-2xl ${selectedRisk.glow}`}>
+                  <div
+                    className={`rounded-2xl border border-white/85 bg-white p-6 shadow-2xl ${selectedRisk.glow}`}
+                  >
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-medium text-[#627D98]">Prediksi</p>
+                        <p className="text-sm font-medium text-[#627D98]">
+                          Prediksi
+                        </p>
                         <p className="mt-1 text-3xl font-semibold tracking-tight text-[#102A43]">
-                          {predictionLabels[result.prediction.toLowerCase()] ?? result.prediction}
+                          {predictionLabels[result.prediction.toLowerCase()] ??
+                            result.prediction}
                         </p>
                       </div>
-                      <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${selectedRisk.badge}`}>
+                      <span
+                        className={`rounded-full border px-3 py-1 text-sm font-semibold ${selectedRisk.badge}`}
+                      >
                         {selectedRisk.label}
                       </span>
                     </div>
 
                     <div className="mt-7">
                       <div className="mb-3 flex items-end justify-between">
-                        <span className="text-sm font-medium text-[#627D98]">Probabilitas pembatalan</span>
+                        <span className="text-sm font-medium text-[#627D98]">
+                          Probabilitas pembatalan
+                        </span>
                         <span className="text-2xl font-semibold tracking-tight text-[#102A43]">
                           <AnimatedPercent value={probability} />
                         </span>
@@ -594,7 +677,8 @@ export default function Form() {
                   initial={{ opacity: 0 }}
                   key="empty"
                 >
-                  Jalankan prediksi untuk melihat hasil booking, probabilitas, dan tingkat risiko.
+                  Jalankan prediksi untuk melihat hasil booking, probabilitas,
+                  dan tingkat risiko.
                 </motion.div>
               )}
             </AnimatePresence>
